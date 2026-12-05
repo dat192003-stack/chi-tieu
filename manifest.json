@@ -1,0 +1,15 @@
+{
+  "name": "Chi tiêu cá nhân",
+  "short_name": "Chi tiêu",
+  "description": "Ghi chi tiêu CZK/VND và theo dõi tiến độ mục tiêu 45 tuổi, lưu vào Google Sheets",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f5f1",
+  "theme_color": "#2f5d8c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
