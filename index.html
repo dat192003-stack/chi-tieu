@@ -10,14 +10,14 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f6f5f1;--surface:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e4e2dc;--accent:#2f5d8c;--good:#2e7d57;--bad:#b4442f;--radius:12px}
+:root{--bg:#f6f5f1;--surface:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e4e2dc;--accent:#2f5d8c;--good:#2e7d57;--bad:#b4442f;--warn:#b7791f;--radius:12px}
 @media (prefers-color-scheme: dark){
-  :root{--bg:#14171d;--surface:#1d222b;--ink:#e7e9ee;--muted:#9aa3b2;--line:#2e3542;--accent:#8fb7e0;--good:#6cc193;--bad:#e58a72}
+  :root{--bg:#14171d;--surface:#1d222b;--ink:#e7e9ee;--muted:#9aa3b2;--line:#2e3542;--accent:#8fb7e0;--good:#6cc193;--bad:#e58a72;--warn:#e0b25c}
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;min-height:100%}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-main{max-width:520px;margin:0 auto;padding:16px}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+main{max-width:520px;margin:0 auto;padding:16px 16px 170px}
 h1{font-size:22px;margin:4px 0 12px;font-weight:600}
 h2{font-size:15px;margin:0 0 10px;font-weight:600;color:var(--muted)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
@@ -28,149 +28,228 @@ h2{font-size:15px;margin:0 0 10px;font-weight:600;color:var(--muted)}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 input,select,textarea,button{font:inherit;color:inherit}
 input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{resize:vertical;min-height:58px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label{margin:0;padding:10px 4px;text-align:center;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:14px;cursor:pointer}
 .seg input:checked + label{background:var(--accent);color:#fff;border-color:var(--accent)}
 button.primary{width:100%;padding:14px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;font-size:16px;margin-top:14px;cursor:pointer}
 button.ghost{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer}
+button:disabled{opacity:.5}
 .bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
 .bar>div{height:100%;width:0;background:var(--accent);transition:width .3s}
+.bar > .fill-green{background:var(--good)} .bar > .fill-yellow{background:var(--warn)} .bar > .fill-red{background:var(--bad)}
 .muted{color:var(--muted);font-size:13px}
 .msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-top:10px;display:none}
 .msg.ok{display:block;background:rgba(46,125,87,.12);color:var(--good)}
 .msg.err{display:block;background:rgba(180,68,47,.12);color:var(--bad)}
 .hidden{display:none!important}
 .rating{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:600;color:#fff}
-.rating.good{background:var(--good)} .rating.warn{background:#b7791f} .rating.bad{background:var(--bad)}
+.rating.good{background:var(--good)} .rating.warn{background:var(--warn)} .rating.bad{background:var(--bad)}
 .cat{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .cat:last-child{border-bottom:0}
 .cat .n{font-variant-numeric:tabular-nums;color:var(--muted)}
 .cat .bar{grid-column:1/3;height:8px;margin:4px 0 0}
-.cat .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-.dot.green{background:var(--good)} .dot.yellow{background:#b7791f} .dot.red{background:var(--bad)}
-.bar > .fill-green{background:var(--good)} .bar > .fill-yellow{background:#b7791f} .bar > .fill-red{background:var(--bad)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--muted)}
+.dot.green{background:var(--good)} .dot.yellow{background:var(--warn)} .dot.red{background:var(--bad)}
 .queue{font-size:13px;color:var(--bad)}
+.insight{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.insight:first-child{border-top:0;padding-top:0}
+.tagbtns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tagbtns button{padding:6px 10px;font-size:13px}
+.suggest{font-size:13px;color:var(--accent);min-height:18px;margin-top:6px}
+.loanbox{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.nav button{background:none;border:0;padding:12px 2px;font-size:13px;color:var(--muted);cursor:pointer}
+.nav button.on{color:var(--accent);font-weight:600}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:21;cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet-body{background:var(--surface);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 </style>
 </head>
 <body>
 <main>
   <h1>Chi tiêu cá nhân</h1>
 
-  <!-- Cài đặt lần đầu -->
-  <section id="setup" class="card hidden">
-    <h2>Kết nối Google Sheets</h2>
-    <label for="cfgUrl">Địa chỉ Web App (URL /exec)</label>
-    <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-    <label for="cfgToken">Mã bí mật (TOKEN trong Code.gs)</label>
-    <input id="cfgToken" type="password" autocomplete="off">
-    <button class="primary" id="btnSaveCfg">Lưu và kết nối</button>
-    <div id="setupMsg" class="msg"></div>
-  </section>
-
-  <!-- Tóm tắt -->
-  <section class="card" aria-label="Tóm tắt tháng">
-    <h2 id="monthTitle">Tháng này</h2>
-    <div class="grid2">
-      <div class="stat"><div class="l">Đã chi</div><div class="v" id="sSpent">–</div></div>
-      <div class="stat"><div class="l">Đã đầu tư</div><div class="v" id="sInv">–</div></div>
-      <div class="stat"><div class="l">Thu thêm</div><div class="v" id="sInc">–</div></div>
-      <div class="stat"><div class="l">Cho vay</div><div class="v" id="sLent">–</div></div>
-    </div>
-  </section>
-
-  <!-- Tổng tài sản -->
-  <section class="card" aria-label="Tổng tài sản">
-    <h2>Tổng tài sản</h2>
-    <div class="grid2">
-      <div class="stat"><div class="l">Tiền mặt</div><div class="v" id="wCash">–</div></div>
-      <div class="stat"><div class="l">Quỹ Fmarket</div><div class="v" id="wFund">–</div></div>
-      <div class="stat"><div class="l">Tổng tài sản</div><div class="v" id="wAssets">–</div></div>
-      <div class="stat"><div class="l">Tổng nợ</div><div class="v" id="wDebt">–</div></div>
-      <div class="stat"><div class="l">Tổng cho vay (phải thu)</div><div class="v" id="wLent">–</div></div>
-      <div class="stat"><div class="l">Tài sản ròng</div><div class="v" id="wNet">–</div></div>
-    </div>
-    <div class="muted" style="margin-top:8px">Tài sản ròng = tài sản + phải thu − nợ. Phải thu chỉ có giá trị khi người vay trả.</div>
-  </section>
-
-  <!-- Người vay -->
-  <section class="card" aria-label="Người vay">
-    <h2>Người vay và hạn trả</h2>
-    <div id="loanList"></div>
-    <div id="loanMsg" class="msg"></div>
-    <h2 style="margin-top:16px">Thêm khoản vay</h2>
-    <div class="grid2">
-      <div><label for="loanName">Người vay</label><input id="loanName" type="text" placeholder="ví dụ: Mạnh"></div>
-      <div><label for="loanAmt">Số tiền (CZK)</label><input id="loanAmt" type="number" inputmode="decimal" step="any" min="0"></div>
-      <div><label for="loanDate">Ngày vay</label><input id="loanDate" type="date"></div>
-    </div>
-    <label for="loanNote">Ghi chú</label>
-    <input id="loanNote" type="text" maxlength="120" placeholder="ví dụ: trả 2.000/tháng">
-    <label class="row" style="margin-top:10px;color:var(--ink)"><input type="checkbox" id="loanOld" style="width:auto"> Khoản cũ (đã nằm trong số dư đầu kỳ)</label>
-    <button class="primary" id="btnLoan">Thêm khoản vay</button>
-  </section>
-
-  <!-- Lương tháng -->
-  <section class="card" aria-label="Lương tháng">
-    <h2>Lương tháng</h2>
-    <div class="grid2">
-      <div>
-        <label for="salMonth">Tháng</label>
-        <input id="salMonth" type="month">
+  <!-- ============ TAB 1: TỔNG QUAN ============ -->
+  <section data-sec="home">
+    <section class="card" aria-label="Tóm tắt tháng">
+      <h2 id="monthTitle">Tháng này</h2>
+      <div class="grid2">
+        <div class="stat"><div class="l">Đã chi</div><div class="v" id="sSpent">–</div></div>
+        <div class="stat"><div class="l">Đã đầu tư</div><div class="v" id="sInv">–</div></div>
+        <div class="stat"><div class="l">Thu thêm</div><div class="v" id="sInc">–</div></div>
+        <div class="stat"><div class="l">Cho vay trong tháng</div><div class="v" id="sLent">–</div></div>
       </div>
-      <div>
-        <label for="salAmount">Lương (CZK)</label>
-        <input id="salAmount" type="number" inputmode="decimal" step="any" min="0" placeholder="ví dụ 50000">
+      <div class="muted" id="salNow" style="margin-top:8px">–</div>
+    </section>
+
+    <section class="card" aria-label="Nhận định">
+      <h2>Nhận định nhanh</h2>
+      <div id="insights" class="muted">Đang tải…</div>
+    </section>
+
+    <section class="card" aria-label="Quỹ dự phòng">
+      <h2>Quỹ dự phòng (tách khỏi tiền mặt)</h2>
+      <div class="bar" aria-hidden="true"><div id="efBar"></div></div>
+      <div class="muted" id="efText">–</div>
+    </section>
+
+    <section class="card" aria-label="Tổng tài sản">
+      <h2>Tổng tài sản</h2>
+      <div class="grid2">
+        <div class="stat"><div class="l">Tiền mặt thường</div><div class="v" id="wCash">–</div></div>
+        <div class="stat"><div class="l">Quỹ dự phòng</div><div class="v" id="wEmerg">–</div></div>
+        <div class="stat"><div class="l">Quỹ Fmarket</div><div class="v" id="wFund">–</div></div>
+        <div class="stat"><div class="l">Tổng tài sản</div><div class="v" id="wAssets">–</div></div>
+        <div class="stat"><div class="l">Tổng nợ</div><div class="v" id="wDebt">–</div></div>
+        <div class="stat"><div class="l">Tổng cho vay (phải thu)</div><div class="v" id="wLent">–</div></div>
       </div>
-    </div>
-    <div class="row" style="margin-top:10px;justify-content:space-between">
-      <span class="muted" id="salNow">Chưa nhập lương tháng này (app dùng 50.000 CZK).</span>
-      <button class="ghost" id="btnSalary">Lưu lương</button>
-    </div>
-    <div id="salMsg" class="msg"></div>
+      <div class="stat" style="margin-top:12px"><div class="l">Tài sản ròng</div><div class="v" id="wNet">–</div></div>
+      <div class="muted" style="margin-top:8px">Tài sản ròng = tài sản + phải thu − nợ. Phải thu chỉ tính khi người vay trả.</div>
+    </section>
+
+    <section class="card" aria-label="Tiến độ mục tiêu">
+      <h2>Tiến độ mục tiêu 45 tuổi</h2>
+      <div class="bar" aria-hidden="true"><div id="barFund"></div></div>
+      <div class="row" style="justify-content:space-between">
+        <span class="muted" id="fundText">–</span>
+        <span class="muted" id="goalText"></span>
+      </div>
+    </section>
   </section>
 
-  <!-- Đánh giá tháng -->
-  <section class="card" aria-label="Đánh giá chi tiêu">
-    <div class="row" style="justify-content:space-between">
-      <h2 style="margin:0">Đánh giá tháng này</h2>
-      <span id="ratingChip" class="rating">–</span>
-    </div>
-    <div class="grid2" style="margin-top:12px">
-      <div class="stat"><div class="l">Đầu tư so với mục tiêu</div><div class="v" id="rInvPct">–</div></div>
-      <div class="stat"><div class="l">Tỷ lệ tiết kiệm</div><div class="v" id="rSave">–</div></div>
-      <div class="stat"><div class="l">Còn lại sau chi và đầu tư</div><div class="v" id="rFree">–</div></div>
-      <div class="stat"><div class="l">Đầu tư cả năm</div><div class="v" id="rYear">–</div></div>
-    </div>
-    <div class="bar" aria-hidden="true"><div id="barInv"></div></div>
-    <div class="muted" id="invNote"></div>
-    <h2 style="margin-top:16px">Hạn mức theo danh mục</h2>
-    <div id="catList"></div>
-    <div class="cat">
-      <div><span class="dot" id="lendDot"></span>Hỗ trợ / cho vay (tối đa <span id="lendLimit"></span>)</div>
-      <div class="n" id="lendVal">–</div>
-    </div>
+  <!-- ============ TAB 2: SỔ NỢ ============ -->
+  <section data-sec="loans" class="hidden">
+    <section class="card" aria-label="Người vay">
+      <h2>Người vay</h2>
+      <div id="loanList"></div>
+      <div id="loanMsg" class="msg"></div>
+    </section>
+
+    <section class="card" aria-label="Thêm khoản vay">
+      <h2>Thêm khoản vay</h2>
+      <div class="grid2">
+        <div><label for="loanName">Người vay</label><input id="loanName" type="text" placeholder="ví dụ: Mạnh"></div>
+        <div><label for="loanAmt">Số tiền (CZK)</label><input id="loanAmt" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div><label for="loanDate">Ngày vay</label><input id="loanDate" type="date"></div>
+      </div>
+      <label for="loanNote">Ghi chú</label>
+      <input id="loanNote" type="text" maxlength="120" placeholder="ví dụ: trả 2.000/tháng">
+      <label class="row" style="margin-top:10px;color:var(--ink)"><input type="checkbox" id="loanOld" style="width:auto"> Khoản cũ (đã nằm trong số dư đầu kỳ)</label>
+      <button class="primary" id="btnLoan">Thêm khoản vay</button>
+    </section>
   </section>
 
-  <!-- Tiến độ Fmarket -->
-  <section class="card" aria-label="Tiến độ mục tiêu">
-    <h2>Tiến độ mục tiêu 45 tuổi</h2>
-    <div class="bar" aria-hidden="true"><div id="barFund"></div></div>
-    <div class="row" style="justify-content:space-between">
-      <span class="muted" id="fundText">–</span>
-      <span class="muted" id="goalText"></span>
-    </div>
-    <label for="fundInput">Cập nhật giá trị quỹ Fmarket (VND)</label>
-    <div class="row">
-      <input id="fundInput" type="number" inputmode="numeric" step="1000000" placeholder="ví dụ 195000000">
-      <button class="ghost" id="btnFund">Lưu</button>
-    </div>
+  <!-- ============ TAB 3: NGÂN SÁCH ============ -->
+  <section data-sec="budget" class="hidden">
+    <section class="card" aria-label="Đánh giá chi tiêu">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Đánh giá tháng này</h2>
+        <span id="ratingChip" class="rating">–</span>
+      </div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="stat"><div class="l">Đầu tư so với mục tiêu</div><div class="v" id="rInvPct">–</div></div>
+        <div class="stat"><div class="l">Tỷ lệ tiết kiệm</div><div class="v" id="rSave">–</div></div>
+        <div class="stat"><div class="l">Còn lại sau chi và đầu tư</div><div class="v" id="rFree">–</div></div>
+        <div class="stat"><div class="l">Đầu tư cả năm</div><div class="v" id="rYear">–</div></div>
+      </div>
+      <div class="bar" aria-hidden="true"><div id="barInv"></div></div>
+      <div class="muted" id="invNote"></div>
+    </section>
+
+    <section class="card" aria-label="Dự báo cuối tháng">
+      <h2>Dự báo cuối tháng và nguyên nhân vượt</h2>
+      <div id="fcBox" class="muted">–</div>
+    </section>
+
+    <section class="card" aria-label="Hạn mức theo danh mục">
+      <h2>Hạn mức theo danh mục</h2>
+      <div id="catList"></div>
+      <div class="cat">
+        <div><span class="dot" id="lendDot"></span>Hỗ trợ / cho vay (tối đa <span id="lendLimit"></span>)</div>
+        <div class="n" id="lendVal">–</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Khoản bất thường">
+      <h2>Khoản bất thường cần xác nhận</h2>
+      <div id="anBox" class="muted">–</div>
+      <div id="anMsg" class="msg"></div>
+    </section>
   </section>
 
-  <!-- Nhập nhanh -->
-  <section class="card" aria-label="Nhập khoản chi">
-    <h2>Nhập nhanh</h2>
-    <div class="seg" role="radiogroup" aria-label="Loại">
+  <!-- ============ TAB 4: CÀI ĐẶT ============ -->
+  <section data-sec="settings" class="hidden">
+    <section id="setup" class="card hidden">
+      <h2>Kết nối Google Sheets</h2>
+      <label for="cfgUrl">Địa chỉ Web App (URL /exec)</label>
+      <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+      <label for="cfgToken">Mã bí mật (TOKEN trong Code.gs)</label>
+      <input id="cfgToken" type="password" autocomplete="off">
+      <button class="primary" id="btnSaveCfg">Lưu và kết nối</button>
+      <div id="setupMsg" class="msg"></div>
+    </section>
+
+    <section class="card" aria-label="Kết nối">
+      <h2>Kết nối</h2>
+      <div class="muted" id="connStatus">Chưa kết nối</div>
+      <button class="ghost" id="btnReset" style="margin-top:10px">Đổi kết nối</button>
+      <div id="queueInfo" class="queue hidden" style="margin-top:10px"></div>
+      <button class="ghost hidden" id="btnRetry" style="margin-top:8px">Gửi lại các khoản chờ</button>
+    </section>
+
+    <section class="card" aria-label="Lương tháng">
+      <h2>Lương tháng</h2>
+      <div class="grid2">
+        <div><label for="salMonth">Tháng</label><input id="salMonth" type="month"></div>
+        <div><label for="salAmount">Lương (CZK)</label><input id="salAmount" type="number" inputmode="decimal" step="any" min="0" placeholder="ví dụ 50000"></div>
+      </div>
+      <button class="ghost" id="btnSalary" style="margin-top:10px">Lưu lương</button>
+      <div id="salMsg" class="msg"></div>
+    </section>
+
+    <section class="card" aria-label="Quỹ dự phòng">
+      <h2>Quỹ dự phòng</h2>
+      <label for="efInput">Số dư quỹ dự phòng (CZK)</label>
+      <div class="row">
+        <input id="efInput" type="number" inputmode="decimal" step="any" min="0">
+        <button class="ghost" id="btnEf">Lưu</button>
+      </div>
+      <div class="muted" style="margin-top:6px">Mục tiêu: 6 tháng chi thiết yếu (nhà, thực phẩm, đi lại). Mỗi lần chuyển tiền vào hoặc ra quỹ, cập nhật lại số này.</div>
+      <div id="efMsg" class="msg"></div>
+    </section>
+
+    <section class="card" aria-label="Quỹ Fmarket">
+      <h2>Quỹ Fmarket</h2>
+      <label for="fundInput">Giá trị quỹ (VND), nhập đủ số, ví dụ 191000000</label>
+      <div class="row">
+        <input id="fundInput" type="number" inputmode="numeric" step="1000000" placeholder="ví dụ 191000000">
+        <button class="ghost" id="btnFund">Lưu</button>
+      </div>
+      <div id="fundMsg" class="msg"></div>
+    </section>
+  </section>
+</main>
+
+<!-- Thanh điều hướng dưới -->
+<nav class="nav">
+  <button data-tab="home">Tổng quan</button>
+  <button data-tab="loans">Sổ nợ</button>
+  <button data-tab="budget">Ngân sách</button>
+  <button data-tab="settings">Cài đặt</button>
+</nav>
+
+<!-- Nút nổi: ghi khoản chi từ mọi tab -->
+<button class="fab" id="btnFab" aria-label="Ghi khoản chi">+</button>
+
+<!-- Bảng nhập nhanh -->
+<div class="sheet hidden" id="quick">
+  <div class="sheet-body">
+    <div class="sheet-head"><h2 style="margin:0">Ghi khoản mới</h2><button class="ghost" id="qClose">Đóng</button></div>
+
+    <div class="seg" role="radiogroup" aria-label="Loại" style="margin-top:10px">
       <input type="radio" name="type" id="t1" value="Chi" checked><label for="t1">Chi</label>
       <input type="radio" name="type" id="t2" value="Thu"><label for="t2">Thu</label>
       <input type="radio" name="type" id="t3" value="Đầu tư"><label for="t3">Đầu tư</label>
@@ -179,71 +258,138 @@ button.ghost{padding:10px 12px;border:1px solid var(--line);border-radius:10px;b
       <input type="radio" name="type" id="t6" value="Đi vay"><label for="t6">Đi vay</label>
       <input type="radio" name="type" id="t7" value="Trả nợ"><label for="t7">Trả nợ</label>
     </div>
+
+    <label for="paste">Dán tin nhắn hoặc mô tả (tự đọc số tiền)</label>
+    <div class="row">
+      <textarea id="paste" placeholder="ví dụ: Lidl 523 Kč  hoặc  bolt 150k"></textarea>
+    </div>
+    <button class="ghost" id="btnParse" style="margin-top:6px">Tự điền từ nội dung</button>
+    <div class="muted" id="parseHint" style="margin-top:4px"></div>
+
     <div class="grid2">
-      <div>
-        <label for="amount">Số tiền</label>
-        <input id="amount" type="number" inputmode="decimal" step="any" min="0" placeholder="0">
-      </div>
-      <div>
-        <label for="currency">Tiền tệ</label>
-        <select id="currency"><option value="CZK">CZK</option><option value="VND">VND</option></select>
-      </div>
+      <div><label for="amount">Số tiền</label><input id="amount" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></div>
+      <div><label for="currency">Tiền tệ</label><select id="currency"><option value="CZK">CZK</option><option value="VND">VND</option></select></div>
     </div>
     <div class="muted" id="preview" style="margin-top:6px"></div>
-    <label for="category">Danh mục</label>
-    <select id="category"></select>
+
     <label for="desc">Mô tả</label>
     <input id="desc" type="text" maxlength="120" placeholder="ví dụ: Lidl, bolt, tiền nhà">
+    <div class="suggest" id="suggest"></div>
+
+    <div class="grid2">
+      <div><label for="category">Danh mục</label><select id="category"></select></div>
+      <div id="tagRow"><label for="tag">Nhãn</label><select id="tag"></select></div>
+    </div>
+
     <label for="date">Ngày</label>
     <input id="date" type="date">
-    <button class="primary" id="btnAdd">Ghi khoản chi</button>
-    <div id="addMsg" class="msg"></div>
-    <div id="queueInfo" class="queue hidden"></div>
-    <button class="ghost hidden" id="btnRetry" style="margin-top:8px">Gửi lại các khoản chờ</button>
-  </section>
 
-  <p class="muted" style="text-align:center;margin:16px 0">
-    <button class="ghost" id="btnReset">Đổi kết nối</button>
-  </p>
-</main>
+    <button class="primary" id="btnAdd">Ghi khoản</button>
+    <div id="addMsg" class="msg"></div>
+  </div>
+</div>
 
 <script>
 const CATS = ['Thực phẩm','Ăn ngoài','Nhà & hóa đơn','Đi lại','Thuốc lá/vape','Bia/rượu','Công nghệ & game','Giải trí & mua sắm','Sức khỏe','Khác'];
-const KEY_CFG = 'ct-cfg', KEY_QUEUE = 'ct-queue', KEY_FX = 'ct-fx';
+const TAGS = ['thiết yếu','linh hoạt','một lần'];
+// Luật phân loại theo từ khóa (không cần API, chạy ngay trên máy)
+const RULES = [
+  { re: /\b(lidl|billa|albert|kaufland|tesco|penny|globus|rohl[ií]k|makro|aldi|potraviny|pek[aá]rna|bageta)\b/i, cat: 'Thực phẩm', tag: 'thiết yếu' },
+  { re: /\b(bolt|uber|li[tť]a[cč]ka|mhd|jízdenka|jizdenka|vlak|flixbus|taxi|benzin|benzina)\b/i, cat: 'Đi lại', tag: 'thiết yếu' },
+  { re: /(nájem|najem|tiền nhà|\bo2\b|vodafone|t-mobile|elektřina|elektrina|plyn|pojišt|pojist|internet|hypo)/i, cat: 'Nhà & hóa đơn', tag: 'thiết yếu' },
+  { re: /\b(lékárna|lekarna|lékař|lekar|dm|drogerie|zubař|zubar|nhà thuốc|bác sĩ)\b/i, cat: 'Sức khỏe', tag: 'thiết yếu' },
+  { re: /\b(wolt|foodora|mc ?donal|kfc|burger|pizza|restaurace|kebab|sushi|bageterie)\b/i, cat: 'Ăn ngoài', tag: 'linh hoạt' },
+  { re: /(thuốc|vape|eliquid|cigar|cigaret|tabák|tabak)/i, cat: 'Thuốc lá/vape', tag: 'linh hoạt' },
+  { re: /\b(bia|pivo|rượu|vino|víno|beer|whisky|vodka)\b/i, cat: 'Bia/rượu', tag: 'linh hoạt' },
+  { re: /\b(alza|cs2|steam|pc|game|playstation|xbox|nintendo|monitor|sluchátka)\b/i, cat: 'Công nghệ & game', tag: 'linh hoạt' },
+  { re: /\b(kino|cinema|netflix|spotify|youtube|hbo|amazon|zara|h&m|oblečení|oblecen)\b/i, cat: 'Giải trí & mua sắm', tag: 'linh hoạt' }
+];
+const KEY_CFG = 'ct-cfg', KEY_QUEUE = 'ct-queue', KEY_FX = 'ct-fx', KEY_TAB = 'ct-tab';
 const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
-const state = { fx: parseFloat(localStorage.getItem(KEY_FX)) || 1230, goalVND: 10100000000, fundVND: 0 };
+const state = { fx: parseFloat(localStorage.getItem(KEY_FX)) || 1230, goalVND: 10100000000, fundVND: 0, emergency: 0 };
+let catTouched = false, tagTouched = false;
 
 function cfg(){ try { return JSON.parse(localStorage.getItem(KEY_CFG)) || null; } catch(e){ return null; } }
 function queue(){ try { return JSON.parse(localStorage.getItem(KEY_QUEUE)) || []; } catch(e){ return []; } }
 function setQueue(q){ localStorage.setItem(KEY_QUEUE, JSON.stringify(q)); renderQueue(); }
-
-// ----- Khởi tạo -----
-(function init(){
-  $('category').innerHTML = CATS.map(c => `<option>${c}</option>`).join('');
-  $('date').valueAsDate = new Date();
-  $('loanDate').value = todayISO();
-  const now0 = new Date();
-  $('salMonth').value = now0.getFullYear() + '-' + String(now0.getMonth() + 1).padStart(2, '0');
-  $('monthTitle').textContent = 'Tháng ' + (new Date().getMonth()+1) + '/' + new Date().getFullYear();
-  if (!cfg()) $('setup').classList.remove('hidden');
-  renderQueue();
-  refresh();
-  updatePreview();
-})();
-
-$('btnSaveCfg').onclick = async () => {
-  const c = { url: $('cfgUrl').value.trim(), token: $('cfgToken').value.trim() };
-  if (!c.url.startsWith('https://') || !c.token) return show($('setupMsg'), 'Nhập URL https và mã bí mật.', false);
-  localStorage.setItem(KEY_CFG, JSON.stringify(c));
-  $('setup').classList.add('hidden');
-  await refresh();
-};
-$('btnReset').onclick = () => { localStorage.removeItem(KEY_CFG); $('setup').classList.remove('hidden'); };
-
 function show(el, text, ok){ el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function currentType(){ return document.querySelector('input[name=type]:checked').value; }
+function money(czk){ return fmt(czk) + ' CZK<div class="muted" style="font-size:12px">≈ ' + fmt(czk * state.fx / 1e6) + ' triệu VND</div>'; }
 
-// ----- Quy đổi tỷ giá xem trước -----
+// ----- Điều hướng tab -----
+function showTab(name){
+  document.querySelectorAll('[data-sec]').forEach(el => el.classList.toggle('hidden', el.dataset.sec !== name));
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  localStorage.setItem(KEY_TAB, name);
+  window.scrollTo(0, 0);
+}
+document.querySelector('.nav').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab);
+});
+
+// ----- Bảng nhập nhanh -----
+function openQuick(){ $('quick').classList.remove('hidden'); setTimeout(() => $('amount').focus(), 50); }
+function closeQuick(){ $('quick').classList.add('hidden'); }
+$('btnFab').onclick = openQuick;
+$('qClose').onclick = closeQuick;
+$('quick').addEventListener('click', e => { if (e.target.id === 'quick') closeQuick(); });
+
+function toggleTag(){ $('tagRow').classList.toggle('hidden', currentType() !== 'Chi'); }
+document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => { toggleTag(); suggest(); }));
+$('category').addEventListener('change', () => catTouched = true);
+$('tag').addEventListener('change', () => tagTouched = true);
+$('desc').addEventListener('input', suggest);
+
+function matchRule(text){ for (const r of RULES) if (r.re.test(text)) return r; return null; }
+
+// Gợi ý danh mục và nhãn từ mô tả; không ghi đè nếu người dùng đã chọn tay
+function suggest(){
+  if (currentType() !== 'Chi') { $('suggest').textContent = ''; return; }
+  const txt = $('desc').value.trim();
+  if (!txt) { $('suggest').textContent = ''; return; }
+  const r = matchRule(txt);
+  if (!r) { $('suggest').textContent = 'Chưa nhận ra danh mục, hãy chọn tay.'; return; }
+  if (!catTouched) $('category').value = r.cat;
+  if (!tagTouched) $('tag').value = r.tag;
+  $('suggest').textContent = 'Gợi ý: ' + r.cat + ' · ' + r.tag;
+}
+
+// Tách số tiền, đơn vị và mô tả từ một đoạn văn bản: "Lidl 523 Kč", "bolt 150k", "tiền nhà 8500 CZK"
+function parseText(t){
+  const s = (t || '').trim();
+  if (!s) return null;
+  const m = s.match(/(\d[\d\s.,]*\d|\d)\s*(triệu|tr|czk|kč|kc|vnd|đ|₫|k|,-)?/i);
+  if (!m) return { amount: null, currency: null, desc: s };
+  const raw = m[1].replace(/\s/g, '');
+  let n = /^\d{1,3}([.,]\d{3})+$/.test(raw) ? parseFloat(raw.replace(/[.,]/g, '')) : parseFloat(raw.replace(',', '.'));
+  const suf = (m[2] || '').toLowerCase();
+  let cur = null;
+  if (suf === 'k') n *= 1000;
+  if (suf === 'triệu' || suf === 'tr') { n *= 1e6; cur = 'VND'; }
+  if (suf === 'vnd' || suf === 'đ' || suf === '₫') cur = 'VND';
+  if (suf === 'czk' || suf === 'kč' || suf === 'kc' || suf === ',-') cur = 'CZK';
+  const desc = (s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim();
+  return { amount: n, currency: cur, desc: desc };
+}
+
+function applyParse(){
+  const p = parseText($('paste').value);
+  if (!p) { $('parseHint').textContent = 'Dán nội dung trước.'; return; }
+  if (p.amount) $('amount').value = p.amount;
+  if (p.currency) $('currency').value = p.currency;
+  if (p.desc) $('desc').value = p.desc;
+  updatePreview();
+  suggest();
+  $('parseHint').textContent = p.amount
+    ? 'Đã đọc: ' + fmt(p.amount) + ' ' + (p.currency || $('currency').value) + (p.desc ? ' · ' + p.desc : '')
+    : 'Không tìm thấy số tiền trong nội dung.';
+}
+$('btnParse').onclick = applyParse;
+$('paste').addEventListener('paste', () => setTimeout(applyParse, 0));
+
 function updatePreview(){
   const a = parseFloat($('amount').value);
   if (!a) { $('preview').textContent = ''; return; }
@@ -252,6 +398,44 @@ function updatePreview(){
 }
 $('amount').addEventListener('input', updatePreview);
 $('currency').addEventListener('change', updatePreview);
+
+function resetQuickFields(){
+  $('amount').value = ''; $('desc').value = ''; $('paste').value = ''; $('parseHint').textContent = '';
+  catTouched = false; tagTouched = false;
+  updatePreview(); suggest();
+}
+
+// ----- Khởi tạo -----
+(function init(){
+  $('category').innerHTML = CATS.map(c => '<option>' + c + '</option>').join('');
+  $('tag').innerHTML = '<option value="">(không)</option>' + TAGS.map(t => '<option>' + t + '</option>').join('');
+  $('date').value = todayISO();
+  $('loanDate').value = todayISO();
+  const n = new Date();
+  $('salMonth').value = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0');
+  $('monthTitle').textContent = 'Tháng ' + (n.getMonth() + 1) + '/' + n.getFullYear();
+  toggleTag();
+  if (!cfg()) { $('setup').classList.remove('hidden'); showTab('settings'); }
+  else showTab(localStorage.getItem(KEY_TAB) || 'home');
+  renderQueue();
+  refresh();
+  updatePreview();
+  flushQueue();
+})();
+
+// ----- Kết nối -----
+$('btnSaveCfg').onclick = async () => {
+  const c = { url: $('cfgUrl').value.trim(), token: $('cfgToken').value.trim() };
+  if (!c.url.startsWith('https://') || !c.token) return show($('setupMsg'), 'Nhập URL https và mã bí mật.', false);
+  localStorage.setItem(KEY_CFG, JSON.stringify(c));
+  $('setup').classList.add('hidden');
+  await refresh();
+};
+$('btnReset').onclick = () => {
+  localStorage.removeItem(KEY_CFG);
+  $('setup').classList.remove('hidden');
+  $('connStatus').textContent = 'Chưa kết nối';
+};
 
 // ----- Gọi backend -----
 async function api(method, payload){
@@ -270,41 +454,72 @@ async function refresh(){
     const s = await api('GET');
     if (!s.ok) throw new Error(s.error);
     state.fx = s.fx; state.goalVND = s.goalVND; state.fundVND = s.fundVND;
+    state.emergency = s.wealth ? s.wealth.emergencyCZK : 0;
     localStorage.setItem(KEY_FX, String(s.fx));
-    $('sSpent').textContent = fmt(s.month.spent) + ' CZK';
-    $('sInv').textContent = fmt(s.month.invested) + ' CZK';
-    $('sInc').textContent = fmt(s.month.income) + ' CZK';
-    $('sLent').textContent = fmt(s.month.lent) + ' CZK';
+    renderHome(s);
+    renderLoans(s.loans || []);
+    renderBudget(s);
     $('fundInput').value = s.fundVND || '';
-    renderGoal();
-    if (s.review) renderReview(s.review);
-    if (s.wealth) renderWealth(s.wealth);
-    if (s.loans) renderLoans(s.loans);
-    if (s.review) {
-      $('salNow').textContent = s.review.salaryMonth > 0
-        ? 'Lương tháng này: ' + fmt(s.review.salaryMonth) + ' CZK'
-        : 'Chưa nhập lương tháng này (app dùng 50.000 CZK).';
-    }
-  } catch (e) { /* offline hoặc lỗi mạng: giữ số cũ */ }
+    $('efInput').value = state.emergency || '';
+    $('connStatus').textContent = 'Đã kết nối · tỷ giá ' + s.fx + ' VND/CZK';
+  } catch (e) {
+    $('connStatus').textContent = 'Chưa đồng bộ được: ' + e.message;
+  }
 }
 
-function renderWealth(w){
-  const line = (czk, vnd) => fmt(czk) + ' CZK' + '<div class="muted" style="font-size:12px">≈ ' + fmt(vnd / 1e6) + ' triệu VND</div>';
-  $('wCash').innerHTML = fmt(w.cashCZK) + ' CZK';
-  $('wFund').innerHTML = line(w.fundCZK, w.fundCZK * state.fx);
-  $('wAssets').innerHTML = line(w.assetsCZK, w.assetsVND);
-  $('wDebt').innerHTML = line(w.debtCZK, w.debtVND);
-  $('wLent').innerHTML = line(w.lentCZK, w.lentVND);
-  $('wNet').innerHTML = line(w.netCZK, w.netVND);
+// ----- Tổng quan -----
+function renderHome(s){
+  $('sSpent').textContent = fmt(s.month.spent) + ' CZK';
+  $('sInv').textContent = fmt(s.month.invested) + ' CZK';
+  $('sInc').textContent = fmt(s.month.income) + ' CZK';
+  $('sLent').textContent = fmt(s.month.lent) + ' CZK';
+  $('salNow').textContent = s.review && s.review.salaryMonth > 0
+    ? 'Lương tháng này: ' + fmt(s.review.salaryMonth) + ' CZK'
+    : 'Chưa nhập lương tháng này (app dùng ' + fmt(s.review ? s.review.incomeBase : 50000) + ' CZK).';
+
+  const w = s.wealth;
+  $('wCash').innerHTML = money(w.normalCashCZK);
+  $('wEmerg').innerHTML = money(w.emergencyCZK);
+  $('wFund').innerHTML = money(w.fundCZK);
+  $('wAssets').innerHTML = money(w.assetsCZK);
+  $('wDebt').innerHTML = money(w.debtCZK);
+  $('wLent').innerHTML = money(w.lentCZK);
+  $('wNet').innerHTML = money(w.netCZK);
+
+  const pct = Math.min(100, (w.emergencyCZK / w.efTargetCZK) * 100);
+  const cls = w.efMonths >= 6 ? 'fill-green' : w.efMonths >= 3 ? 'fill-yellow' : 'fill-red';
+  $('efBar').style.width = pct.toFixed(1) + '%';
+  $('efBar').className = cls;
+  $('efText').textContent = 'Đang có ' + fmt(w.emergencyCZK) + ' CZK ≈ ' + w.efMonths + ' tháng chi thiết yếu. Mục tiêu 6 tháng = ' + fmt(w.efTargetCZK) + ' CZK.';
+
+  const p = Math.min(1, s.fundVND / s.goalVND);
+  $('barFund').style.width = (p * 100).toFixed(2) + '%';
+  $('fundText').textContent = 'Quỹ: ' + fmt(s.fundVND / 1e6) + ' triệu VND';
+  $('goalText').textContent = 'Mục tiêu: ' + (s.goalVND / 1e9).toFixed(1) + ' tỷ (' + (p * 100).toFixed(1) + '%)';
+
+  renderInsights(s);
 }
 
-function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function renderInsights(s){
+  const out = [];
+  const f = s.forecast, r = s.review, w = s.wealth;
+  if (f && f.projectedLeftover < 0) out.push('Dự báo cuối tháng vượt thu nhập sau đầu tư: thiếu ' + fmt(-f.projectedLeftover) + ' CZK.');
+  if (f) {
+    const over = f.categories.filter(c => c.over);
+    if (over.length) out.push('Dự báo vượt hạn mức: ' + over.map(c => c.name).join(', ') + '. Xem tab Ngân sách.');
+  }
+  if (s.anomalies && s.anomalies.flags.length) out.push('Có ' + s.anomalies.flags.length + ' khoản chi bất thường cần xác nhận (tab Ngân sách).');
+  if (w && w.efMonths < 6) out.push('Quỹ dự phòng mới đạt ' + w.efMonths + '/6 tháng chi thiết yếu.');
+  if (r && r.invest.pct < 100) out.push('Còn thiếu ' + fmt(r.invest.target - r.invest.month) + ' CZK đầu tư để đạt mục tiêu tháng.');
+  $('insights').innerHTML = out.length
+    ? out.map(t => '<div class="insight">• ' + esc(t) + '</div>').join('')
+    : '<div class="muted">Mọi chỉ số đang trong tầm kiểm soát.</div>';
+}
 
+// ----- Sổ nợ -----
 function renderLoans(loans){
   const box = $('loanList');
   if (!loans.length) { box.innerHTML = '<div class="muted">Chưa có khoản vay nào. Thêm bên dưới.</div>'; return; }
-  // Gộp các khoản theo tên người vay (không phân biệt hoa thường)
   const groups = {};
   loans.forEach(l => {
     const key = l.name.trim().toLowerCase();
@@ -328,7 +543,7 @@ function renderLoans(loans){
           '<div class="muted" style="font-size:12px">gốc ' + fmt(l.amount) + ' · đã trả ' + fmt(l.paid) + ' CZK</div>' +
           repay + '</div>';
       }).join('');
-      return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">' +
+      return '<div class="loanbox">' +
         '<div class="row" style="justify-content:space-between"><strong>' + esc(g.name) + '</strong><strong style="font-variant-numeric:tabular-nums">' + fmt(g.remaining) + ' CZK</strong></div>' +
         '<div class="muted" style="font-size:12px">Tổng gốc ' + fmt(g.amount) + ' · đã trả ' + fmt(g.paid) + ' · ' + g.loans.length + ' khoản</div>' +
         '<button class="ghost addMoreBtn" data-name="' + esc(g.name) + '" style="margin-top:8px;padding:6px 10px;font-size:13px">+ Vay thêm cho ' + esc(g.name) + '</button>' +
@@ -339,7 +554,6 @@ function renderLoans(loans){
 $('loanList').addEventListener('click', async (e) => {
   const add = e.target.closest('.addMoreBtn');
   if (add) {
-    // Điền sẵn tên người vay vào form, chờ nhập số tiền
     $('loanName').value = add.dataset.name;
     $('loanAmt').focus();
     $('loanName').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -373,91 +587,136 @@ $('btnLoan').onclick = async () => {
     const r = await api('POST', { action: 'addLoan', loan: loan });
     if (!r.ok) throw new Error(r.error);
     show($('loanMsg'), 'Đã thêm khoản vay của ' + name + '.', true);
-    ['loanName','loanAmt','loanNote'].forEach(id => $(id).value = '');
+    ['loanName', 'loanAmt', 'loanNote'].forEach(id => $(id).value = '');
     $('loanOld').checked = false;
     refresh();
   } catch (e) { show($('loanMsg'), 'Chưa lưu được: ' + e.message, false); }
 };
 
+// ----- Ngân sách -----
 const RATING_CLASS = { 'Tốt': 'good', 'Cần chú ý': 'warn', 'Vượt ngân sách': 'bad' };
-function renderReview(r){
-  const chip = $('ratingChip');
-  chip.textContent = r.rating;
-  chip.className = 'rating ' + (RATING_CLASS[r.rating] || 'warn');
-  $('rInvPct').textContent = fmt(r.invest.month) + ' / ' + fmt(r.invest.target) + ' (' + r.invest.pct + '%)';
-  $('rSave').textContent = r.savingsRate + '%';
-  $('rFree').textContent = fmt(r.freeLeft) + ' CZK';
-  $('rYear').textContent = fmt(r.invest.year) + ' CZK';
-  const ip = Math.min(100, r.invest.pct);
-  $('barInv').style.width = ip + '%';
-  $('barInv').className = ip >= 100 ? 'fill-green' : ip >= 50 ? 'fill-yellow' : 'fill-red';
-  $('invNote').textContent = r.invest.pct >= 100
-    ? 'Đã đạt mục tiêu đầu tư tháng này.'
-    : 'Còn thiếu ' + fmt(r.invest.target - r.invest.month) + ' CZK để đạt mục tiêu ' + fmt(r.invest.target) + ' CZK.';
-  $('catList').innerHTML = r.categories.map(function (c) {
-    const label = c.limit === 0 ? 'không hạn mức' : fmt(c.spent) + ' / ' + fmt(c.limit) + ' (' + c.pct + '%)';
-    const w = c.limit === 0 ? (c.spent > 0 ? 100 : 0) : Math.min(100, c.pct);
-    return '<div class="cat"><div><span class="dot ' + c.status + '"></span>' + c.name + '</div><div class="n">' + label + '</div>' +
-      '<div class="bar"><div class="fill-' + c.status + '" style="width:' + w + '%"></div></div></div>';
-  }).join('');
-  const lendW = Math.min(100, Math.round(r.lend.spent / r.lend.limit * 100));
-  $('lendDot').className = 'dot ' + r.lend.status;
-  $('lendLimit').textContent = fmt(r.lend.limit);
-  $('lendVal').textContent = fmt(r.lend.spent) + ' CZK';
-}
-function renderGoal(){
-  const p = Math.min(1, state.fundVND / state.goalVND);
-  $('barFund').style.width = (p*100).toFixed(2) + '%';
-  $('fundText').textContent = 'Quỹ: ' + fmt(state.fundVND/1e6) + ' triệu VND';
-  $('goalText').textContent = 'Mục tiêu: ' + (state.goalVND/1e9).toFixed(1) + ' tỷ (' + (p*100).toFixed(1) + '%)';
+function renderBudget(s){
+  const r = s.review;
+  if (r) {
+    const chip = $('ratingChip');
+    chip.textContent = r.rating;
+    chip.className = 'rating ' + (RATING_CLASS[r.rating] || 'warn');
+    $('rInvPct').textContent = fmt(r.invest.month) + ' / ' + fmt(r.invest.target) + ' (' + r.invest.pct + '%)';
+    $('rSave').textContent = r.savingsRate + '%';
+    $('rFree').textContent = fmt(r.freeLeft) + ' CZK';
+    $('rYear').textContent = fmt(r.invest.year) + ' CZK';
+    const ip = Math.min(100, r.invest.pct);
+    $('barInv').style.width = ip + '%';
+    $('barInv').className = ip >= 100 ? 'fill-green' : ip >= 50 ? 'fill-yellow' : 'fill-red';
+    $('invNote').textContent = r.invest.pct >= 100
+      ? 'Đã đạt mục tiêu đầu tư tháng này.'
+      : 'Còn thiếu ' + fmt(r.invest.target - r.invest.month) + ' CZK để đạt mục tiêu ' + fmt(r.invest.target) + ' CZK.';
+    $('catList').innerHTML = r.categories.map(function (c) {
+      const label = c.limit === 0 ? 'không hạn mức' : fmt(c.spent) + ' / ' + fmt(c.limit) + ' (' + c.pct + '%)';
+      const w = c.limit === 0 ? (c.spent > 0 ? 100 : 0) : Math.min(100, c.pct);
+      return '<div class="cat"><div><span class="dot ' + c.status + '"></span>' + esc(c.name) + '</div><div class="n">' + label + '</div>' +
+        '<div class="bar"><div class="fill-' + c.status + '" style="width:' + w + '%"></div></div></div>';
+    }).join('');
+    $('lendDot').className = 'dot ' + r.lend.status;
+    $('lendLimit').textContent = fmt(r.lend.limit);
+    $('lendVal').textContent = fmt(r.lend.spent) + ' CZK';
+  }
+
+  const f = s.forecast;
+  if (f) {
+    const over = f.categories.filter(c => c.over);
+    const left = f.daysInMonth - f.day;
+    let html = '<div>Đã chi <b>' + fmt(f.spentSoFar) + '</b> CZK sau ' + f.day + '/' + f.daysInMonth + ' ngày.</div>' +
+      '<div style="margin-top:4px">Dự báo cuối tháng: <b>' + fmt(f.projectedSpent) + '</b> CZK · còn lại sau đầu tư: <b style="color:' + (f.projectedLeftover < 0 ? 'var(--bad)' : 'var(--good)') + '">' + fmt(f.projectedLeftover) + '</b> CZK</div>';
+    if (!over.length) {
+      html += '<div style="margin-top:8px">Chưa danh mục nào dự báo vượt hạn mức.</div>';
+    } else {
+      over.forEach(c => {
+        const remain = c.limit - c.spent;
+        const allow = left > 0 ? Math.max(0, remain) / left : 0;
+        const cause = c.histAvg > 0 && c.spent > c.histAvg * 1.2
+          ? 'tháng này đã chi ' + fmt(c.spent) + ', cao hơn trung bình 3 tháng (' + fmt(c.histAvg) + ')'
+          : 'chi đều theo nhịp hiện tại, hạn mức có thể đặt thấp hơn mức thực tế';
+        const action = remain > 0
+          ? 'giữ dưới ' + fmt(allow) + ' CZK mỗi ngày đến hết tháng'
+          : 'đã hết hạn mức, tạm dừng khoản này trong tháng';
+        html += '<div class="insight"><b>' + esc(c.name) + '</b>: dự báo ' + fmt(c.projected) + ' / hạn mức ' + fmt(c.limit) +
+          '<div class="muted">Nguyên nhân: ' + cause + '. Việc nên làm: ' + action + '.</div></div>';
+      });
+    }
+    $('fcBox').innerHTML = html;
+  }
+
+  const a = s.anomalies;
+  if (a) {
+    let h = '';
+    if (!a.flags.length) h += '<div>Không có khoản bất thường trong tháng này.</div>';
+    a.flags.forEach(f => {
+      h += '<div class="insight"><b>' + esc(f.date) + ' · ' + esc(f.desc || '(không mô tả)') + '</b> · ' + fmt(f.amount) + ' CZK · ' + esc(f.cat) +
+        '<div class="muted">' + esc(f.reason) + '. ' + esc(f.question) + '</div>' +
+        '<div class="tagbtns"><button class="ghost tagBtn" data-tagrow="' + f.row + '" data-tag="một lần">Một lần</button>' +
+        '<button class="ghost tagBtn" data-tagrow="' + f.row + '" data-tag="định kỳ">Định kỳ</button></div></div>';
+    });
+    if (a.repeated.length) {
+      h += '<h2 style="margin-top:14px">Khoản nhỏ lặp lại (90 ngày)</h2>';
+      a.repeated.forEach(g => {
+        h += '<div class="cat"><div>' + esc(g.desc) + ' × ' + g.count + '</div><div class="n">' + fmt(g.total) + ' CZK</div>' +
+          '<div class="muted" style="grid-column:1/3;font-size:12px">' + esc(g.suggestion) + '</div></div>';
+      });
+    }
+    $('anBox').innerHTML = h;
+  }
 }
 
-$('btnFund').onclick = async () => {
-  const v = parseFloat($('fundInput').value);
-  if (!isFinite(v) || v < 0) return show($('addMsg'), 'Nhập số quỹ hợp lệ.', false);
-  try { const r = await api('POST', { action: 'setFund', fundVND: v }); if (!r.ok) throw new Error(r.error);
-    state.fundVND = v; renderGoal(); show($('addMsg'), 'Đã cập nhật quỹ.', true);
-  } catch(e){ show($('addMsg'), 'Không cập nhật được: ' + e.message, false); }
-};
+$('anBox').addEventListener('click', async (e) => {
+  const b = e.target.closest('.tagBtn'); if (!b) return;
+  try {
+    const r = await api('POST', { action: 'tagTx', row: Number(b.dataset.tagrow), tag: b.dataset.tag });
+    if (!r.ok) throw new Error(r.error);
+    show($('anMsg'), 'Đã gắn nhãn "' + b.dataset.tag + '".', true);
+    refresh();
+  } catch (err) { show($('anMsg'), 'Chưa gắn được nhãn: ' + err.message, false); }
+});
 
-// ----- Ghi khoản chi (có hàng đợi khi mất mạng) -----
+// ----- Ghi khoản (có hàng đợi khi mất mạng) -----
 $('btnAdd').onclick = async () => {
   const amount = parseFloat($('amount').value);
   if (!amount || amount <= 0) return show($('addMsg'), 'Nhập số tiền lớn hơn 0.', false);
-  if (!cfg()) return show($('addMsg'), 'Chưa kết nối Google Sheets.', false);
+  if (!cfg()) return show($('addMsg'), 'Chưa kết nối Google Sheets (vào tab Cài đặt).', false);
+  const type = currentType();
   const item = {
-    action: 'add',
-    item: {
-      date: $('date').value,
-      type: document.querySelector('input[name=type]:checked').value,
-      category: $('category').value,
-      desc: $('desc').value.trim(),
-      amount: amount,
-      currency: $('currency').value
-    }
+    date: $('date').value || todayISO(),
+    type: type,
+    category: $('category').value,
+    desc: $('desc').value.trim(),
+    amount: amount,
+    currency: $('currency').value
   };
+  if (type === 'Chi' && $('tag').value) item.tag = $('tag').value;
+  const payload = { action: 'add', item: item };
   $('btnAdd').disabled = true;
   try {
     if (!navigator.onLine) throw new Error('offline');
-    const r = await api('POST', item);
+    const r = await api('POST', payload);
     if (!r.ok) throw new Error(r.error);
     show($('addMsg'), 'Đã ghi: ' + fmt(r.czk) + ' CZK.', true);
     refresh();
+    setTimeout(closeQuick, 800);
   } catch (e) {
-    const q = queue(); q.push({ at: Date.now(), payload: item }); setQueue(q);
+    const q = queue(); q.push({ at: Date.now(), payload: payload }); setQueue(q);
     show($('addMsg'), 'Chưa gửi được (' + e.message + '). Đã lưu trên máy, sẽ gửi lại khi có mạng.', false);
   } finally {
     $('btnAdd').disabled = false;
   }
-  $('amount').value = ''; updatePreview(); $('desc').value = '';
+  resetQuickFields();
 };
 
 async function flushQueue(){
-  const q = queue(); if (!q.length || !navigator.onLine) return;
+  const q = queue(); if (!q.length || !navigator.onLine || !cfg()) return;
   const rest = [];
   for (const it of q) {
     try { const r = await api('POST', it.payload); if (!r.ok) rest.push(it); }
-    catch(e){ rest.push(it); }
+    catch (e) { rest.push(it); }
   }
   setQueue(rest);
   if (rest.length < q.length) refresh();
@@ -469,6 +728,13 @@ function renderQueue(){
   $('btnRetry').classList.toggle('hidden', n === 0);
 }
 window.addEventListener('online', () => { flushQueue(); refresh(); });
+$('btnRetry').onclick = async () => {
+  await flushQueue();
+  const left = queue().length;
+  show($('addMsg'), left ? 'Vẫn còn ' + left + ' khoản chưa gửi được. Xem hướng dẫn xử lý lỗi.' : 'Đã gửi hết các khoản chờ.', left === 0);
+};
+
+// ----- Cài đặt: lương, quỹ dự phòng, Fmarket -----
 $('btnSalary').onclick = async () => {
   const month = $('salMonth').value;
   const amount = parseFloat($('salAmount').value);
@@ -480,19 +746,33 @@ $('btnSalary').onclick = async () => {
     show($('salMsg'), 'Đã lưu lương tháng ' + month + '.', true);
     $('salAmount').value = '';
     refresh();
-  } catch (e) {
-    show($('salMsg'), 'Chưa lưu được: ' + e.message, false);
-  }
+  } catch (e) { show($('salMsg'), 'Chưa lưu được: ' + e.message, false); }
 };
 
-$('btnRetry').onclick = async () => {
-  await flushQueue();
-  const left = queue().length;
-  show($('addMsg'), left ? 'Vẫn còn ' + left + ' khoản chưa gửi được. Xem hướng dẫn xử lý lỗi.' : 'Đã gửi hết các khoản chờ.', left === 0);
+$('btnEf').onclick = async () => {
+  const v = parseFloat($('efInput').value);
+  if (!isFinite(v) || v < 0) return show($('efMsg'), 'Nhập số tiền hợp lệ.', false);
+  try {
+    const r = await api('POST', { action: 'setEmergency', amount: v });
+    if (!r.ok) throw new Error(r.error);
+    show($('efMsg'), 'Đã cập nhật quỹ dự phòng.', true);
+    refresh();
+  } catch (e) { show($('efMsg'), 'Chưa cập nhật được: ' + e.message, false); }
 };
 
-// ----- Service worker và cài đặt -----
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('btnFund').onclick = async () => {
+  const v = parseFloat($('fundInput').value);
+  if (!isFinite(v) || v < 0) return show($('fundMsg'), 'Nhập số quỹ hợp lệ.', false);
+  try {
+    const r = await api('POST', { action: 'setFund', fundVND: v });
+    if (!r.ok) throw new Error(r.error);
+    show($('fundMsg'), 'Đã cập nhật quỹ.', true);
+    refresh();
+  } catch (e) { show($('fundMsg'), 'Không cập nhật được: ' + e.message, false); }
+};
+
+// ----- Service worker -----
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
