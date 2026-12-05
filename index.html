@@ -93,6 +93,23 @@ button.ghost{padding:10px 12px;border:1px solid var(--line);border-radius:10px;b
     <div class="muted" style="margin-top:8px">Tài sản ròng = tài sản + phải thu − nợ. Phải thu chỉ có giá trị khi người vay trả.</div>
   </section>
 
+  <!-- Người vay -->
+  <section class="card" aria-label="Người vay">
+    <h2>Người vay và hạn trả</h2>
+    <div id="loanList"></div>
+    <div id="loanMsg" class="msg"></div>
+    <h2 style="margin-top:16px">Thêm khoản vay</h2>
+    <div class="grid2">
+      <div><label for="loanName">Người vay</label><input id="loanName" type="text" placeholder="ví dụ: Mạnh"></div>
+      <div><label for="loanAmt">Số tiền (CZK)</label><input id="loanAmt" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="loanDate">Ngày vay</label><input id="loanDate" type="date"></div>
+    </div>
+    <label for="loanNote">Ghi chú</label>
+    <input id="loanNote" type="text" maxlength="120" placeholder="ví dụ: trả 2.000/tháng">
+    <label class="row" style="margin-top:10px;color:var(--ink)"><input type="checkbox" id="loanOld" style="width:auto"> Khoản cũ (đã nằm trong số dư đầu kỳ)</label>
+    <button class="primary" id="btnLoan">Thêm khoản vay</button>
+  </section>
+
   <!-- Lương tháng -->
   <section class="card" aria-label="Lương tháng">
     <h2>Lương tháng</h2>
@@ -205,6 +222,7 @@ function setQueue(q){ localStorage.setItem(KEY_QUEUE, JSON.stringify(q)); render
 (function init(){
   $('category').innerHTML = CATS.map(c => `<option>${c}</option>`).join('');
   $('date').valueAsDate = new Date();
+  $('loanDate').value = todayISO();
   const now0 = new Date();
   $('salMonth').value = now0.getFullYear() + '-' + String(now0.getMonth() + 1).padStart(2, '0');
   $('monthTitle').textContent = 'Tháng ' + (new Date().getMonth()+1) + '/' + new Date().getFullYear();
@@ -261,6 +279,7 @@ async function refresh(){
     renderGoal();
     if (s.review) renderReview(s.review);
     if (s.wealth) renderWealth(s.wealth);
+    if (s.loans) renderLoans(s.loans);
     if (s.review) {
       $('salNow').textContent = s.review.salaryMonth > 0
         ? 'Lương tháng này: ' + fmt(s.review.salaryMonth) + ' CZK'
@@ -278,6 +297,63 @@ function renderWealth(w){
   $('wLent').innerHTML = line(w.lentCZK, w.lentVND);
   $('wNet').innerHTML = line(w.netCZK, w.netVND);
 }
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+function renderLoans(loans){
+  const box = $('loanList');
+  const open = loans.filter(l => l.remaining > 0);
+  const total = open.reduce((a, l) => a + l.remaining, 0);
+  if (!loans.length) { box.innerHTML = '<div class="muted">Chưa có khoản vay nào. Thêm bên dưới.</div>'; return; }
+  box.innerHTML = '<div class="muted" style="margin-bottom:6px">Còn phải thu: ' + fmt(total) + ' CZK · ' + open.length + ' người</div>' +
+    loans.map(l => {
+      const done = l.remaining <= 0 ? ' <span class="muted">(đã trả hết)</span>' : '';
+      const repay = l.remaining > 0
+        ? '<div class="row" style="grid-column:1/3;margin-top:8px"><input type="number" inputmode="decimal" class="repayAmt" data-id="' + esc(l.id) + '" placeholder="số tiền trả" style="padding:8px"><button class="ghost repayBtn" data-id="' + esc(l.id) + '">Ghi trả</button></div>'
+        : '';
+      return '<div class="cat" style="grid-template-columns:1fr auto">' +
+        '<div><strong>' + esc(l.name) + '</strong>' + done +
+        '<div class="muted" style="font-size:12px">Vay ' + (l.loanDate || '?') + ' · Đã trả ' + fmt(l.paid) + ' CZK</div></div>' +
+        '<div style="text-align:right;font-variant-numeric:tabular-nums"><strong>' + fmt(l.remaining) + ' CZK</strong><div class="muted" style="font-size:12px">gốc ' + fmt(l.amount) + '</div></div>' +
+        repay + '</div>';
+    }).join('');
+}
+
+$('loanList').addEventListener('click', async (e) => {
+  const b = e.target.closest('.repayBtn');
+  if (!b) return;
+  const id = b.dataset.id;
+  const amt = parseFloat(document.querySelector('.repayAmt[data-id="' + id + '"]').value);
+  if (!amt || amt <= 0) return show($('loanMsg'), 'Nhập số tiền trả lớn hơn 0.', false);
+  try {
+    const r = await api('POST', { action: 'repayLoan', id: id, amount: amt, date: todayISO() });
+    if (!r.ok) throw new Error(r.error);
+    show($('loanMsg'), 'Đã ghi trả ' + fmt(amt) + ' CZK.', true);
+    refresh();
+  } catch (err) { show($('loanMsg'), 'Chưa ghi được: ' + err.message, false); }
+});
+
+$('btnLoan').onclick = async () => {
+  const name = $('loanName').value.trim();
+  const amount = parseFloat($('loanAmt').value);
+  if (!name) return show($('loanMsg'), 'Nhập tên người vay.', false);
+  if (!amount || amount <= 0) return show($('loanMsg'), 'Nhập số tiền lớn hơn 0.', false);
+  const loan = {
+    name: name, amount: amount,
+    date: $('loanDate').value || todayISO(),
+    note: $('loanNote').value.trim(),
+    oldLoan: $('loanOld').checked
+  };
+  try {
+    const r = await api('POST', { action: 'addLoan', loan: loan });
+    if (!r.ok) throw new Error(r.error);
+    show($('loanMsg'), 'Đã thêm khoản vay của ' + name + '.', true);
+    ['loanName','loanAmt','loanNote'].forEach(id => $(id).value = '');
+    $('loanOld').checked = false;
+    refresh();
+  } catch (e) { show($('loanMsg'), 'Chưa lưu được: ' + e.message, false); }
+};
 
 const RATING_CLASS = { 'Tốt': 'good', 'Cần chú ý': 'warn', 'Vượt ngân sách': 'bad' };
 function renderReview(r){
