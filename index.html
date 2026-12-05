@@ -41,6 +41,15 @@ button.ghost{padding:10px 12px;border:1px solid var(--line);border-radius:10px;b
 .msg.ok{display:block;background:rgba(46,125,87,.12);color:var(--good)}
 .msg.err{display:block;background:rgba(180,68,47,.12);color:var(--bad)}
 .hidden{display:none!important}
+.rating{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:600;color:#fff}
+.rating.good{background:var(--good)} .rating.warn{background:#b7791f} .rating.bad{background:var(--bad)}
+.cat{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cat:last-child{border-bottom:0}
+.cat .n{font-variant-numeric:tabular-nums;color:var(--muted)}
+.cat .bar{grid-column:1/3;height:8px;margin:4px 0 0}
+.cat .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dot.green{background:var(--good)} .dot.yellow{background:#b7791f} .dot.red{background:var(--bad)}
+.bar > .fill-green{background:var(--good)} .bar > .fill-yellow{background:#b7791f} .bar > .fill-red{background:var(--bad)}
 .queue{font-size:13px;color:var(--bad)}
 </style>
 </head>
@@ -67,6 +76,28 @@ button.ghost{padding:10px 12px;border:1px solid var(--line);border-radius:10px;b
       <div class="stat"><div class="l">Đã đầu tư</div><div class="v" id="sInv">–</div></div>
       <div class="stat"><div class="l">Thu thêm</div><div class="v" id="sInc">–</div></div>
       <div class="stat"><div class="l">Cho vay</div><div class="v" id="sLent">–</div></div>
+    </div>
+  </section>
+
+  <!-- Đánh giá tháng -->
+  <section class="card" aria-label="Đánh giá chi tiêu">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Đánh giá tháng này</h2>
+      <span id="ratingChip" class="rating">–</span>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="stat"><div class="l">Đầu tư so với mục tiêu</div><div class="v" id="rInvPct">–</div></div>
+      <div class="stat"><div class="l">Tỷ lệ tiết kiệm</div><div class="v" id="rSave">–</div></div>
+      <div class="stat"><div class="l">Còn lại sau chi và đầu tư</div><div class="v" id="rFree">–</div></div>
+      <div class="stat"><div class="l">Đầu tư cả năm</div><div class="v" id="rYear">–</div></div>
+    </div>
+    <div class="bar" aria-hidden="true"><div id="barInv"></div></div>
+    <div class="muted" id="invNote"></div>
+    <h2 style="margin-top:16px">Hạn mức theo danh mục</h2>
+    <div id="catList"></div>
+    <div class="cat">
+      <div><span class="dot" id="lendDot"></span>Hỗ trợ / cho vay (tối đa <span id="lendLimit"></span>)</div>
+      <div class="n" id="lendVal">–</div>
     </div>
   </section>
 
@@ -188,7 +219,35 @@ async function refresh(){
     $('sLent').textContent = fmt(s.month.lent) + ' CZK';
     $('fundInput').value = s.fundVND || '';
     renderGoal();
+    if (s.review) renderReview(s.review);
   } catch (e) { /* offline hoặc lỗi mạng: giữ số cũ */ }
+}
+
+const RATING_CLASS = { 'Tốt': 'good', 'Cần chú ý': 'warn', 'Vượt ngân sách': 'bad' };
+function renderReview(r){
+  const chip = $('ratingChip');
+  chip.textContent = r.rating;
+  chip.className = 'rating ' + (RATING_CLASS[r.rating] || 'warn');
+  $('rInvPct').textContent = fmt(r.invest.month) + ' / ' + fmt(r.invest.target) + ' (' + r.invest.pct + '%)';
+  $('rSave').textContent = r.savingsRate + '%';
+  $('rFree').textContent = fmt(r.freeLeft) + ' CZK';
+  $('rYear').textContent = fmt(r.invest.year) + ' CZK';
+  const ip = Math.min(100, r.invest.pct);
+  $('barInv').style.width = ip + '%';
+  $('barInv').className = ip >= 100 ? 'fill-green' : ip >= 50 ? 'fill-yellow' : 'fill-red';
+  $('invNote').textContent = r.invest.pct >= 100
+    ? 'Đã đạt mục tiêu đầu tư tháng này.'
+    : 'Còn thiếu ' + fmt(r.invest.target - r.invest.month) + ' CZK để đạt mục tiêu ' + fmt(r.invest.target) + ' CZK.';
+  $('catList').innerHTML = r.categories.map(function (c) {
+    const label = c.limit === 0 ? 'không hạn mức' : fmt(c.spent) + ' / ' + fmt(c.limit) + ' (' + c.pct + '%)';
+    const w = c.limit === 0 ? (c.spent > 0 ? 100 : 0) : Math.min(100, c.pct);
+    return '<div class="cat"><div><span class="dot ' + c.status + '"></span>' + c.name + '</div><div class="n">' + label + '</div>' +
+      '<div class="bar"><div class="fill-' + c.status + '" style="width:' + w + '%"></div></div></div>';
+  }).join('');
+  const lendW = Math.min(100, Math.round(r.lend.spent / r.lend.limit * 100));
+  $('lendDot').className = 'dot ' + r.lend.status;
+  $('lendLimit').textContent = fmt(r.lend.limit);
+  $('lendVal').textContent = fmt(r.lend.spent) + ' CZK';
 }
 function renderGoal(){
   const p = Math.min(1, state.fundVND / state.goalVND);
