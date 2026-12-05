@@ -144,6 +144,15 @@ button:disabled{opacity:.5}
 
   <!-- ============ TAB 3: NGÂN SÁCH ============ -->
   <section data-sec="budget" class="hidden">
+    <section class="card" aria-label="Tổng chi">
+      <h2>Tổng chi tháng này</h2>
+      <div class="grid2">
+        <div class="stat"><div class="l">Đã chi</div><div class="v" id="tSpent">–</div></div>
+        <div class="stat"><div class="l">Tổng hạn mức các danh mục</div><div class="v" id="tBudget">–</div></div>
+      </div>
+      <div class="muted" id="tNote" style="margin-top:8px">–</div>
+    </section>
+
     <section class="card" aria-label="Đánh giá chi tiêu">
       <div class="row" style="justify-content:space-between">
         <h2 style="margin:0">Đánh giá tháng này</h2>
@@ -219,6 +228,17 @@ button:disabled{opacity:.5}
       </div>
       <div class="muted" style="margin-top:6px">Mục tiêu: 6 tháng chi thiết yếu (nhà, thực phẩm, đi lại). Mỗi lần chuyển tiền vào hoặc ra quỹ, cập nhật lại số này.</div>
       <div id="efMsg" class="msg"></div>
+    </section>
+
+    <section class="card" aria-label="Tiền mặt">
+      <h2>Tiền mặt thực tế</h2>
+      <label for="cashInput">Số tiền mặt bạn đang có (CZK), gồm cả quỹ dự phòng</label>
+      <div class="row">
+        <input id="cashInput" type="number" inputmode="decimal" step="any">
+        <button class="ghost" id="btnCash">Lưu</button>
+      </div>
+      <div class="muted" style="margin-top:6px">App tự tính tiền mặt theo các giao dịch. Nhập số thực tế ở đây để app bù phần chênh lệch; các giao dịch sau đó vẫn được cộng trừ bình thường.</div>
+      <div id="cashMsg" class="msg"></div>
     </section>
 
     <section class="card" aria-label="Quỹ Fmarket">
@@ -597,6 +617,15 @@ $('btnLoan').onclick = async () => {
 const RATING_CLASS = { 'Tốt': 'good', 'Cần chú ý': 'warn', 'Vượt ngân sách': 'bad' };
 function renderBudget(s){
   const r = s.review;
+  $('tSpent').textContent = fmt(s.month.spent) + ' CZK';
+  if (r) {
+    const totalLimit = r.categories.reduce((a, c) => a + c.limit, 0);
+    $('tBudget').textContent = fmt(totalLimit) + ' CZK';
+    const diff = totalLimit - s.month.spent;
+    $('tNote').textContent = diff >= 0
+      ? 'Còn trong hạn mức: ' + fmt(diff) + ' CZK (chưa tính khoản không có hạn mức).'
+      : 'Vượt tổng hạn mức: ' + fmt(-diff) + ' CZK.';
+  }
   if (r) {
     const chip = $('ratingChip');
     chip.textContent = r.rating;
@@ -747,6 +776,17 @@ $('btnSalary').onclick = async () => {
     $('salAmount').value = '';
     refresh();
   } catch (e) { show($('salMsg'), 'Chưa lưu được: ' + e.message, false); }
+};
+
+$('btnCash').onclick = async () => {
+  const v = parseFloat($('cashInput').value);
+  if (!isFinite(v)) return show($('cashMsg'), 'Nhập số tiền mặt hợp lệ.', false);
+  try {
+    const r = await api('POST', { action: 'setCashActual', amount: v });
+    if (!r.ok) throw new Error(r.error);
+    show($('cashMsg'), 'Đã điều chỉnh tiền mặt theo số thực tế.', true);
+    refresh();
+  } catch (e) { show($('cashMsg'), 'Chưa cập nhật được: ' + e.message, false); }
 };
 
 $('btnEf').onclick = async () => {
