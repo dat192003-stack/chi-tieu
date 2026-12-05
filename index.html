@@ -79,6 +79,40 @@ button.ghost{padding:10px 12px;border:1px solid var(--line);border-radius:10px;b
     </div>
   </section>
 
+  <!-- Tổng tài sản -->
+  <section class="card" aria-label="Tổng tài sản">
+    <h2>Tổng tài sản</h2>
+    <div class="grid2">
+      <div class="stat"><div class="l">Tiền mặt</div><div class="v" id="wCash">–</div></div>
+      <div class="stat"><div class="l">Quỹ Fmarket</div><div class="v" id="wFund">–</div></div>
+      <div class="stat"><div class="l">Tổng tài sản</div><div class="v" id="wAssets">–</div></div>
+      <div class="stat"><div class="l">Tổng nợ</div><div class="v" id="wDebt">–</div></div>
+      <div class="stat"><div class="l">Tổng cho vay (phải thu)</div><div class="v" id="wLent">–</div></div>
+      <div class="stat"><div class="l">Tài sản ròng</div><div class="v" id="wNet">–</div></div>
+    </div>
+    <div class="muted" style="margin-top:8px">Tài sản ròng = tài sản + phải thu − nợ. Phải thu chỉ có giá trị khi người vay trả.</div>
+  </section>
+
+  <!-- Lương tháng -->
+  <section class="card" aria-label="Lương tháng">
+    <h2>Lương tháng</h2>
+    <div class="grid2">
+      <div>
+        <label for="salMonth">Tháng</label>
+        <input id="salMonth" type="month">
+      </div>
+      <div>
+        <label for="salAmount">Lương (CZK)</label>
+        <input id="salAmount" type="number" inputmode="decimal" step="any" min="0" placeholder="ví dụ 50000">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <span class="muted" id="salNow">Chưa nhập lương tháng này (app dùng 50.000 CZK).</span>
+      <button class="ghost" id="btnSalary">Lưu lương</button>
+    </div>
+    <div id="salMsg" class="msg"></div>
+  </section>
+
   <!-- Đánh giá tháng -->
   <section class="card" aria-label="Đánh giá chi tiêu">
     <div class="row" style="justify-content:space-between">
@@ -124,6 +158,9 @@ button.ghost{padding:10px 12px;border:1px solid var(--line);border-radius:10px;b
       <input type="radio" name="type" id="t2" value="Thu"><label for="t2">Thu</label>
       <input type="radio" name="type" id="t3" value="Đầu tư"><label for="t3">Đầu tư</label>
       <input type="radio" name="type" id="t4" value="Cho vay"><label for="t4">Cho vay</label>
+      <input type="radio" name="type" id="t5" value="Thu hồi"><label for="t5">Thu hồi</label>
+      <input type="radio" name="type" id="t6" value="Đi vay"><label for="t6">Đi vay</label>
+      <input type="radio" name="type" id="t7" value="Trả nợ"><label for="t7">Trả nợ</label>
     </div>
     <div class="grid2">
       <div>
@@ -168,6 +205,8 @@ function setQueue(q){ localStorage.setItem(KEY_QUEUE, JSON.stringify(q)); render
 (function init(){
   $('category').innerHTML = CATS.map(c => `<option>${c}</option>`).join('');
   $('date').valueAsDate = new Date();
+  const now0 = new Date();
+  $('salMonth').value = now0.getFullYear() + '-' + String(now0.getMonth() + 1).padStart(2, '0');
   $('monthTitle').textContent = 'Tháng ' + (new Date().getMonth()+1) + '/' + new Date().getFullYear();
   if (!cfg()) $('setup').classList.remove('hidden');
   renderQueue();
@@ -221,7 +260,23 @@ async function refresh(){
     $('fundInput').value = s.fundVND || '';
     renderGoal();
     if (s.review) renderReview(s.review);
+    if (s.wealth) renderWealth(s.wealth);
+    if (s.review) {
+      $('salNow').textContent = s.review.salaryMonth > 0
+        ? 'Lương tháng này: ' + fmt(s.review.salaryMonth) + ' CZK'
+        : 'Chưa nhập lương tháng này (app dùng 50.000 CZK).';
+    }
   } catch (e) { /* offline hoặc lỗi mạng: giữ số cũ */ }
+}
+
+function renderWealth(w){
+  const line = (czk, vnd) => fmt(czk) + ' CZK' + '<div class="muted" style="font-size:12px">≈ ' + fmt(vnd / 1e6) + ' triệu VND</div>';
+  $('wCash').innerHTML = fmt(w.cashCZK) + ' CZK';
+  $('wFund').innerHTML = line(w.fundCZK, w.fundCZK * state.fx);
+  $('wAssets').innerHTML = line(w.assetsCZK, w.assetsVND);
+  $('wDebt').innerHTML = line(w.debtCZK, w.debtVND);
+  $('wLent').innerHTML = line(w.lentCZK, w.lentVND);
+  $('wNet').innerHTML = line(w.netCZK, w.netVND);
 }
 
 const RATING_CLASS = { 'Tốt': 'good', 'Cần chú ý': 'warn', 'Vượt ngân sách': 'bad' };
@@ -314,6 +369,22 @@ function renderQueue(){
   $('btnRetry').classList.toggle('hidden', n === 0);
 }
 window.addEventListener('online', () => { flushQueue(); refresh(); });
+$('btnSalary').onclick = async () => {
+  const month = $('salMonth').value;
+  const amount = parseFloat($('salAmount').value);
+  if (!month) return show($('salMsg'), 'Chọn tháng.', false);
+  if (!isFinite(amount) || amount < 0) return show($('salMsg'), 'Nhập số lương hợp lệ.', false);
+  try {
+    const r = await api('POST', { action: 'setSalary', month: month, amount: amount });
+    if (!r.ok) throw new Error(r.error);
+    show($('salMsg'), 'Đã lưu lương tháng ' + month + '.', true);
+    $('salAmount').value = '';
+    refresh();
+  } catch (e) {
+    show($('salMsg'), 'Chưa lưu được: ' + e.message, false);
+  }
+};
+
 $('btnRetry').onclick = async () => {
   await flushQueue();
   const left = queue().length;
