@@ -145,6 +145,7 @@ button.ghost{padding:10px 12px;border:1px solid var(--line);border-radius:10px;b
     <button class="primary" id="btnAdd">Ghi khoản chi</button>
     <div id="addMsg" class="msg"></div>
     <div id="queueInfo" class="queue hidden"></div>
+    <button class="ghost hidden" id="btnRetry" style="margin-top:8px">Gửi lại các khoản chờ</button>
   </section>
 
   <p class="muted" style="text-align:center;margin:16px 0">
@@ -289,7 +290,7 @@ $('btnAdd').onclick = async () => {
     refresh();
   } catch (e) {
     const q = queue(); q.push({ at: Date.now(), payload: item }); setQueue(q);
-    show($('addMsg'), 'Chưa gửi được, đã lưu trên máy và sẽ gửi lại khi có mạng.', false);
+    show($('addMsg'), 'Chưa gửi được (' + e.message + '). Đã lưu trên máy, sẽ gửi lại khi có mạng.', false);
   } finally {
     $('btnAdd').disabled = false;
   }
@@ -310,8 +311,14 @@ function renderQueue(){
   const n = queue().length, el = $('queueInfo');
   el.classList.toggle('hidden', n === 0);
   el.textContent = n ? 'Đang chờ gửi: ' + n + ' khoản' : '';
+  $('btnRetry').classList.toggle('hidden', n === 0);
 }
 window.addEventListener('online', () => { flushQueue(); refresh(); });
+$('btnRetry').onclick = async () => {
+  await flushQueue();
+  const left = queue().length;
+  show($('addMsg'), left ? 'Vẫn còn ' + left + ' khoản chưa gửi được. Xem hướng dẫn xử lý lỗi.' : 'Đã gửi hết các khoản chờ.', left === 0);
+};
 
 // ----- Service worker và cài đặt -----
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
