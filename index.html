@@ -303,24 +303,48 @@ function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.get
 
 function renderLoans(loans){
   const box = $('loanList');
-  const open = loans.filter(l => l.remaining > 0);
-  const total = open.reduce((a, l) => a + l.remaining, 0);
   if (!loans.length) { box.innerHTML = '<div class="muted">Chưa có khoản vay nào. Thêm bên dưới.</div>'; return; }
-  box.innerHTML = '<div class="muted" style="margin-bottom:6px">Còn phải thu: ' + fmt(total) + ' CZK · ' + open.length + ' người</div>' +
-    loans.map(l => {
-      const done = l.remaining <= 0 ? ' <span class="muted">(đã trả hết)</span>' : '';
-      const repay = l.remaining > 0
-        ? '<div class="row" style="grid-column:1/3;margin-top:8px"><input type="number" inputmode="decimal" class="repayAmt" data-id="' + esc(l.id) + '" placeholder="số tiền trả" style="padding:8px"><button class="ghost repayBtn" data-id="' + esc(l.id) + '">Ghi trả</button></div>'
-        : '';
-      return '<div class="cat" style="grid-template-columns:1fr auto">' +
-        '<div><strong>' + esc(l.name) + '</strong>' + done +
-        '<div class="muted" style="font-size:12px">Vay ' + (l.loanDate || '?') + ' · Đã trả ' + fmt(l.paid) + ' CZK</div></div>' +
-        '<div style="text-align:right;font-variant-numeric:tabular-nums"><strong>' + fmt(l.remaining) + ' CZK</strong><div class="muted" style="font-size:12px">gốc ' + fmt(l.amount) + '</div></div>' +
-        repay + '</div>';
+  // Gộp các khoản theo tên người vay (không phân biệt hoa thường)
+  const groups = {};
+  loans.forEach(l => {
+    const key = l.name.trim().toLowerCase();
+    if (!groups[key]) groups[key] = { name: l.name.trim(), loans: [], amount: 0, paid: 0, remaining: 0 };
+    const g = groups[key];
+    g.loans.push(l);
+    g.amount += l.amount; g.paid += l.paid; g.remaining += l.remaining;
+  });
+  const list = Object.keys(groups).map(k => groups[k]);
+  const total = list.reduce((a, g) => a + g.remaining, 0);
+  const open = list.filter(g => g.remaining > 0).length;
+  box.innerHTML = '<div class="muted" style="margin-bottom:8px">Còn phải thu: ' + fmt(total) + ' CZK · ' + open + ' người</div>' +
+    list.map(g => {
+      const items = g.loans.map(l => {
+        const done = l.remaining <= 0 ? ' <span class="muted">(đã trả hết)</span>' : '';
+        const repay = l.remaining > 0
+          ? '<div class="row" style="margin-top:6px"><input type="number" inputmode="decimal" class="repayAmt" data-id="' + esc(l.id) + '" placeholder="số tiền trả" style="padding:8px"><button class="ghost repayBtn" data-id="' + esc(l.id) + '">Ghi trả</button></div>'
+          : '';
+        return '<div style="border-top:1px solid var(--line);padding:8px 0">' +
+          '<div class="row" style="justify-content:space-between"><span>Vay ' + (l.loanDate || '?') + done + '</span><span style="font-variant-numeric:tabular-nums">' + fmt(l.remaining) + ' CZK</span></div>' +
+          '<div class="muted" style="font-size:12px">gốc ' + fmt(l.amount) + ' · đã trả ' + fmt(l.paid) + ' CZK</div>' +
+          repay + '</div>';
+      }).join('');
+      return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">' +
+        '<div class="row" style="justify-content:space-between"><strong>' + esc(g.name) + '</strong><strong style="font-variant-numeric:tabular-nums">' + fmt(g.remaining) + ' CZK</strong></div>' +
+        '<div class="muted" style="font-size:12px">Tổng gốc ' + fmt(g.amount) + ' · đã trả ' + fmt(g.paid) + ' · ' + g.loans.length + ' khoản</div>' +
+        '<button class="ghost addMoreBtn" data-name="' + esc(g.name) + '" style="margin-top:8px;padding:6px 10px;font-size:13px">+ Vay thêm cho ' + esc(g.name) + '</button>' +
+        items + '</div>';
     }).join('');
 }
 
 $('loanList').addEventListener('click', async (e) => {
+  const add = e.target.closest('.addMoreBtn');
+  if (add) {
+    // Điền sẵn tên người vay vào form, chờ nhập số tiền
+    $('loanName').value = add.dataset.name;
+    $('loanAmt').focus();
+    $('loanName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   const b = e.target.closest('.repayBtn');
   if (!b) return;
   const id = b.dataset.id;
